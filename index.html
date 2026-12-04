@@ -1,0 +1,131 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#10131b">
+<title>PPK Studio — Guitar Loop Generator</title>
+<style>
+:root{--bg:#0c0f16;--panel:#151a25;--panel2:#1b2230;--line:#2b3445;--text:#eef2fa;--muted:#9aa7bb;--accent:#a78bfa;--accent2:#6ee7b7;--danger:#fb7185}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 20% 0%,#252044 0%,transparent 38%),var(--bg);color:var(--text);font:15px/1.5 system-ui,-apple-system,Segoe UI,sans-serif}
+header{padding:24px max(18px,calc((100vw - 1200px)/2));border-bottom:1px solid var(--line);background:#0c0f16cc;position:sticky;top:0;z-index:5;backdrop-filter:blur(14px)}
+.brand{display:flex;align-items:center;gap:12px}.logo{width:42px;height:42px;border-radius:13px;background:linear-gradient(135deg,#a78bfa,#6ee7b7);display:grid;place-items:center;color:#111;font-weight:900;font-size:18px}.brand h1{margin:0;font-size:19px;letter-spacing:.3px}.brand small{color:var(--muted)}
+main{max-width:1200px;margin:24px auto;padding:0 18px 50px;display:grid;grid-template-columns: minmax(0,1fr) 320px;gap:18px}
+.panel{background:linear-gradient(180deg,#171d29,#131823);border:1px solid var(--line);border-radius:17px;padding:18px;box-shadow:0 12px 35px #0002}.panel h2{font-size:16px;margin:0 0 15px}.sub{color:var(--muted);font-size:13px}
+.controls{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}.field{display:flex;flex-direction:column;gap:6px}.field label{font-size:12px;color:var(--muted);font-weight:650}
+select,input[type=number],input[type=range]{width:100%}select,input[type=number]{background:#0d121c;color:var(--text);border:1px solid var(--line);border-radius:9px;padding:10px;min-height:40px}
+input[type=range]{accent-color:var(--accent)}button{border:0;border-radius:10px;padding:11px 14px;background:var(--accent);color:#151021;font-weight:750;cursor:pointer;transition:.15s}button:hover{filter:brightness(1.08);transform:translateY(-1px)}button.secondary{background:#273246;color:var(--text);border:1px solid #39465d}button.green{background:var(--accent2);color:#092017}button:disabled{opacity:.45;cursor:not-allowed;transform:none}
+.actions{display:flex;flex-wrap:wrap;gap:9px;margin-top:16px}.bargrid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-top:16px}.bar{background:#101620;border:1px solid var(--line);padding:10px;border-radius:12px}.bar strong{display:block;font-size:12px;color:var(--muted);margin-bottom:7px}.bar select{padding:8px;font-size:13px}
+.patterns{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.pattern{display:flex;gap:8px;align-items:center;background:#101620;border:1px solid var(--line);padding:8px 10px;border-radius:9px;font-size:13px}.pattern input{accent-color:var(--accent)}
+.side{display:flex;flex-direction:column;gap:18px}.meter{height:9px;background:#0d121c;border-radius:20px;overflow:hidden}.meter span{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--accent),var(--accent2));transition:width .15s}
+.status{padding:10px 12px;border-radius:10px;background:#101620;color:var(--muted);font-size:13px;min-height:42px}.preview{display:flex;align-items:center;justify-content:space-between;gap:10px}.key{font-variant-numeric:tabular-nums;color:var(--accent2);font-weight:700}
+footer{max-width:1200px;margin:0 auto;padding:0 18px 28px;color:var(--muted);font-size:12px}
+@media(max-width:900px){main{grid-template-columns:1fr}.controls{grid-template-columns:repeat(2,minmax(0,1fr))}.side{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:560px){header{padding:16px}.controls{grid-template-columns:repeat(2,minmax(0,1fr))}.bargrid{grid-template-columns:repeat(2,minmax(0,1fr))}.side{display:flex}.panel{padding:14px}}
+</style>
+</head>
+<body>
+<header><div class="brand"><div class="logo">PK</div><div><h1>PPK STUDIO <span style="color:#a78bfa">/</span> GUITAR LOOP GENERATOR</h1><small>Browser Edition · MIDI & WAV Export</small></div></div></header>
+<main>
+<section>
+<div class="panel">
+<h2>Song Setup</h2>
+<div class="controls">
+<div class="field"><label>Chord Preset</label><select id="preset"><option value="Emotional R&B">Emotional R&B</option><option value="Myanmar Pop">Myanmar Pop</option><option value="Melodic Rap">Melodic Rap</option><option value="Sad Acoustic">Sad Acoustic</option><option value="Pop Ballad">Pop Ballad</option><option value="West Coast">West Coast</option><option value="R&B Minor">R&B Minor</option><option value="Custom">Custom</option></select></div>
+<div class="field"><label>Tempo (BPM)</label><input id="tempo" type="number" min="40" max="220" value="88"></div>
+<div class="field"><label>Bars (1–8)</label><select id="bars"><option>4</option><option selected>8</option><option>1</option><option>2</option><option>3</option><option>5</option><option>6</option><option>7</option></select></div>
+<div class="field"><label>Guitar Pattern</label><select id="pattern"></select></div>
+<div class="field"><label>Chord Voicing</label><select id="voicing"><option>Close</option><option>Open</option><option>High</option><option>Drop 2</option><option>Spread</option></select></div>
+<div class="field"><label>Humanize <span id="humanVal" class="key">3</span></label><input id="human" type="range" min="0" max="10" value="3"></div>
+<div class="field"><label>Key</label><select id="key"><option>C</option><option>C#</option><option>D</option><option>Eb</option><option>E</option><option>F</option><option>F#</option><option>G</option><option>Ab</option><option>A</option><option>Bb</option><option>B</option></select></div>
+<div class="field"><label>Time Signature</label><select id="meterSel"><option value="4/4">4/4</option><option value="3/4">3/4</option><option value="6/8">6/8</option></select></div>
+</div>
+<div class="bargrid" id="bargrid"></div>
+<div class="actions"><button id="generate">Generate Loop</button><button id="play" class="green" disabled>▶ Preview</button><button id="stop" class="secondary" disabled>■ Stop</button></div>
+</div>
+<div class="panel" style="margin-top:18px">
+<h2>20 Guitar Rhythm & Picking Patterns</h2><div class="patterns" id="patterns"></div>
+</div>
+<div class="panel" style="margin-top:18px">
+<h2>Guitar Lead Melody</h2>
+<div class="controls">
+<div class="field"><label>Lead Style</label><select id="leadStyle"><option>Emotional</option><option>Melodic Rap</option><option>Arpeggio</option><option>Minimal</option></select></div>
+<div class="field"><label>Lead Level</label><select id="leadLevel"><option value="0">Off</option><option value="1" selected>Light</option><option value="2">Medium</option><option value="3">Busy</option></select></div>
+<div class="field"><label>Audio Tone</label><select id="tone"><option value="nylon">Nylon Pluck</option><option value="steel">Steel Pluck</option><option value="soft">Soft Electric</option></select></div>
+<div class="field"><label>Audio Output</label><div class="sub">Synthesized guide tone</div></div>
+</div>
+<div class="actions"><button id="midi" class="secondary" disabled>↓ Export MIDI</button><button id="wav" class="secondary" disabled>↓ Export WAV</button></div>
+</div>
+</section>
+<aside class="side">
+<div class="panel"><h2>Render Status</h2><div class="status" id="status">Ready. Select chords and press Generate Loop.</div><div style="margin-top:12px" class="meter"><span id="progress"></span></div><p class="sub">MIDI includes separate Strum and Lead tracks. WAV is a synthesized plucked-string guide, not a recorded guitar.</p></div>
+<div class="panel"><h2>FL Studio Workflow</h2><ol class="sub" style="padding-left:19px"><li>Download MIDI or WAV.</li><li>Drag the MIDI file into FL Studio Playlist.</li><li>Assign a guitar VST to the MIDI pattern.</li><li>Drag WAV into Playlist for audio reference.</li></ol></div>
+<div class="panel"><h2>About</h2><p class="sub">PPK Studio Guitar Loop Generator Web Edition. Runs locally in your browser after the page loads. No account or API key required.</p><div class="preview"><span class="sub">Build</span><span class="key">WEB 1.0</span></div></div>
+</aside>
+</main>
+<footer>PPK Studio · Web Edition · Audio preview is synthesized in-browser. Exported MIDI can be used with FL Studio and other DAWs.</footer>
+<script>
+const patterns=[
+"Downstroke 8ths","Down-Up 8ths","Pop Acoustic","Slow Ballad","Emotional Arpeggio","Fingerpicking 1","Fingerpicking 2","Muted Groove","Reggae Offbeat","Indie Folk","Trap Acoustic","R&B Syncopated","6/8 Ballad","Waltz Flow","Palm Mute Pulse","Broken Chords","Wide Strum","Soft Verse","Big Chorus","Ambient Picking"
+];
+const presets={
+"Emotional R&B":["Am","F","C","G"],"Myanmar Pop":["C","G","Am","F"],"Melodic Rap":["Dm","Bb","F","C"],"Sad Acoustic":["Em","C","G","D"],"Pop Ballad":["G","D","Em","C"],"West Coast":["Am","G","F","E"],"R&B Minor":["Bm","G","D","A"],"Custom":["C","G","Am","F"]
+};
+const roots={"C":0,"C#":1,"D":2,"Eb":3,"E":4,"F":5,"F#":6,"G":7,"Ab":8,"A":9,"Bb":10,"B":11};
+const chordTypes={maj:[0,4,7],min:[0,3,7],maj7:[0,4,7,11],min7:[0,3,7,10],sus2:[0,2,7],sus4:[0,5,7],dom7:[0,4,7,10]};
+const chordNames=["C","C#","D","Eb","E","F","F#","G","Ab","A","Bb","B"];
+function parseChord(s){let m=s.match(/^([A-G](?:#|b)?)(.*)$/);let root=roots[m?.[1]]??0, suffix=m?.[2]||"";let type=suffix.includes("maj7")?"maj7":suffix.includes("m7")?"min7":suffix.includes("7")?"dom7":suffix.includes("sus2")?"sus2":suffix.includes("sus4")?"sus4":suffix.startsWith("m")?"min":"maj";return {root,type};}
+function noteMidi(root,interval,oct=0){return 48+root+interval+12*oct;}
+let generated=null, audioCtx=null, activeNodes=[];
+const $=id=>document.getElementById(id);
+patterns.forEach((p,i)=>{$("pattern").add(new Option((i+1)+". "+p,String(i)));$("patterns").insertAdjacentHTML("beforeend",`<label class="pattern"><input type="radio" name="pat" value="${i}" ${i===0?"checked":""}> <span>${String(i+1).padStart(2,"0")} · ${p}</span></label>`);});
+function renderBars(){let n=+$("bars").value, old=[...document.querySelectorAll(".bar select")].map(x=>x.value);$("bargrid").innerHTML="";for(let i=0;i<n;i++){let v=old[i]||presets[$("preset").value][i%4];let el=document.createElement("div");el.className="bar";el.innerHTML=`<strong>BAR ${i+1} · SECTION</strong><select class="section"><option>Intro</option><option ${i>=1&&i<n-1?"selected":""}>Verse</option><option>Chorus</option><option>Bridge</option></select><div style="height:7px"></div><select class="chord">${["C","Cm","Cmaj7","Cm7","Csus2","Csus4","C7","C#","C#m","D","Dm","Dmaj7","D7","Eb","E","Em","Em7","F","Fm","Fmaj7","G","Gm","G7","A","Am","Am7","Bb","B","Bm"].map(c=>`<option ${c===v?"selected":""}>${c}</option>`).join("")}</select>`;$("bargrid").appendChild(el);}}
+$("bars").onchange=renderBars;$("preset").onchange=()=>{renderBars();};
+$("human").oninput=()=>{$("humanVal").textContent=$("human").value};
+document.querySelectorAll('input[name="pat"]').forEach(r=>r.addEventListener("change",()=>{$("pattern").value=r.value;}));
+$("pattern").onchange=()=>{let r=document.querySelector(`input[name="pat"][value="${$("pattern").value}"]`);if(r)r.checked=true;};
+renderBars();
+function makeEvents(){
+ const bpm=Math.max(40,Math.min(220,+$("tempo").value||88)), bars=+$("bars").value, pat=+$("pattern").value, human=+$("human").value/10, voicing=$("voicing").value;
+ const meter=$("meterSel").value, beats=meter==="3/4"?3:meter==="6/8"?6:4, beatTicks=480, barTicks=beats*beatTicks;
+ let strum=[],lead=[],chords=[...document.querySelectorAll(".bar")].map(x=>({ch:x.querySelector(".chord").value,section:x.querySelector(".section").value}));
+ let patternSteps=[
+ [0,1,2,3],[0,.5,1,1.5,2,2.5,3,3.5],[0,.75,1.5,2.25,3],[0,1.5,2.5],[0,.5,1,1.5,2,2.5,3,3.5],[0,1,2,3],[0,.75,1.5,2.25,3,3.5],[0,1,2,3],[.5,1.5,2.5,3.5],[0,1,2,3],[0,.75,1.5,2.25,3],[0,.5,1.5,2,3.5],[0,1,2],[0,1,2],[0,.5,1,1.5,2,2.5,3,3.5],[0,1,2,3],[0,1,2,3],[0,2],[0,1,2,3],[0,.5,1.5,2.5,3.5]
+ ];
+ const down=[0,1,2,3,4,5,6,7];let steps=patternSteps[pat]||down.map(x=>x*.5);
+ for(let b=0;b<bars;b++){
+  let {root,type}=parseChord(chords[b].ch), ints=chordTypes[type], base=noteMidi(root,0,0);
+  let notes=ints.map(x=>base+x);
+  if(voicing==="Open")notes=notes.map((x,i)=>x+(i===1||i===3?12:0));
+  if(voicing==="High")notes=notes.map(x=>x+12);
+  if(voicing==="Drop 2"&&notes.length>=4)notes[notes.length-2]-=12;
+  if(voicing==="Spread")notes=notes.map((x,i)=>x+i*5);
+  let section=chords[b].section, density=section==="Chorus"?1.15:section==="Intro"?.72:1;
+  steps.forEach((step,j)=>{
+   let tick=b*barTicks+Math.round(step*beatTicks*(beats===6?0.5:1));
+   let isUp=pat===1&&j%2===1 || pat===8, duration=Math.round(beatTicks*(pat===4||pat===5||pat===6||pat===19?0.8:.42));
+   let delay=(Math.random()-.5)*human*18, vel=Math.round((isUp?58:pat===17?66:pat===18?104:82)*density+(Math.random()-.5)*human*30);
+   notes.forEach((note,k)=>strum.push({tick:Math.max(0,Math.round(tick+delay+k*(pat===0||pat===1?8:2))),note:note+(isUp?0:0),duration,velocity:Math.max(35,Math.min(120,vel-k*2))}));
+  });
+  let level=+$("leadLevel").value;
+  if(level){let scale=[0,2,3,5,7,10], count=level*(chords[b].section==="Chorus"?2:1);for(let j=0;j<count;j++){let step=(j*4/count)+(.25*(j%2)), tick=b*barTicks+Math.round(step*beatTicks), n=noteMidi(root,scale[(j*2+b)%scale.length],1);lead.push({tick,note:n,duration:Math.round(beatTicks*.45),velocity:chords[b].section==="Chorus"?82:66});}}
+ }
+ return {strum,lead,bars,bpm,barTicks,meter,chords};
+}
+function vlq(v){let b=[v&127];while((v>>=7)){b.unshift((v&127)|128)}return b;}
+function midiTrack(events,name){let bytes=[],ascii=s=>[...s].map(c=>c.charCodeAt(0));bytes.push(0,255,3,...ascii(name));let last=0;events.sort((a,b)=>a.tick-b.tick||(a.on===false? -1:1));for(let e of events){let delta=Math.max(0,e.tick-last);bytes.push(...vlq(delta));last=e.tick;if(e.kind==="tempo"){let us=Math.round(60000000/e.bpm);bytes.push(255,81,3,(us>>16)&255,(us>>8)&255,us&255);}else if(e.kind==="meter"){bytes.push(255,88,4,e.num,Math.log2(e.den),24,8);}else if(e.kind==="name"){bytes.push(255,3,...ascii(e.name));}else bytes.push(e.on?0x90:0x80,e.note,e.on?e.velocity:0);}
+ bytes.push(0,255,47,0);let len=bytes.length;return [77,84,114,107,(len>>>24)&255,(len>>>16)&255,(len>>>8)&255,len&255,...bytes];}
+function exportMidi(data){let tracks=[];let meta=[{tick:0,kind:"tempo",bpm:data.bpm},{tick:0,kind:"meter",num:+data.meter.split("/")[0],den:+data.meter.split("/")[1]}];tracks.push(midiTrack(meta,"PPK Tempo & Meter"));for(let [name,arr] of [["Guitar Strum",data.strum],["Guitar Lead",data.lead]]){let ev=[];arr.forEach(n=>{ev.push({...n,on:true});ev.push({...n,tick:n.tick+n.duration,on:false});});tracks.push(midiTrack(ev,name));}let header=[77,84,104,100,0,0,0,6,0,1,0,tracks.length,1,224];let all=[...header,...tracks.flat()];return new Blob([new Uint8Array(all)],{type:"audio/midi"});}
+function download(blob,name){let a=document.createElement("a"),url=URL.createObjectURL(blob);a.href=url;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(url),1500);}
+function updateStatus(s){$("status").textContent=s;}
+$("generate").onclick=()=>{try{generated=makeEvents();$("midi").disabled=$("wav").disabled=$("play").disabled=false;updateStatus(`Generated ${generated.bars} bars · ${generated.bpm} BPM · ${generated.strum.length} strum notes · ${generated.lead.length} lead notes.`);$("progress").style.width="100%";}catch(e){updateStatus("Could not generate loop: "+e.message);}};
+$("midi").onclick=()=>{if(!generated)return;download(exportMidi(generated),"PPK_Guitar_Loop.mid");updateStatus("MIDI export started.");};
+function midiToFreq(n){return 440*Math.pow(2,(n-69)/12);}
+function stopAudio(){activeNodes.forEach(n=>{try{n.stop()}catch(e){}});activeNodes=[];$("stop").disabled=true;$("play").disabled=!generated;}
+function renderWav(data){let sr=22050,seconds=data.bars*data.barTicks/480*60/data.bpm,frames=Math.ceil(seconds*sr),buf=new Float32Array(frames);let all=[...data.strum,...data.lead];for(let ev of all){let start=Math.floor(ev.tick/480*60/data.bpm*sr),dur=Math.floor(ev.duration/480*60/data.bpm*sr),freq=midiToFreq(ev.note),amp=ev.velocity/127*.18;let decay=$("tone").value==="steel"?4.8:$("tone").value==="soft"?2.8:3.8;for(let i=0;i<dur&&start+i<frames;i++){let t=i/sr,env=Math.exp(-decay*t),sample=(Math.sin(2*Math.PI*freq*t)+.32*Math.sin(2*Math.PI*freq*2*t)+.12*Math.sin(2*Math.PI*freq*3*t))*amp*env;buf[start+i]+=sample;}}
+ let peak=0;for(let x of buf)peak=Math.max(peak,Math.abs(x));let scale=peak>.92?.92/peak:1;let pcm=new Int16Array(frames);for(let i=0;i<frames;i++){let x=Math.tanh(buf[i]*scale*1.35);pcm[i]=Math.max(-32768,Math.min(32767,x*32767));}
+ let bytes=new ArrayBuffer(44+pcm.length*2),v=new DataView(bytes);function str(o,s){for(let i=0;i<s.length;i++)v.setUint8(o+i,s.charCodeAt(i));}str(0,"RIFF");v.setUint32(4,36+pcm.length*2,true);str(8,"WAVE");str(12,"fmt ");v.setUint32(16,16,true);v.setUint16(20,1,true);v.setUint16(22,1,true);v.setUint32(24,sr,true);v.setUint32(28,sr*2,true);v.setUint16(32,2,true);v.setUint16(34,16,true);str(36,"data");v.setUint32(40,pcm.length*2,true);for(let i=0;i<pcm.length;i++)v.setInt16(44+i*2,pcm[i],true);return new Blob([bytes],{type:"audio/wav"});}
+$("wav").onclick=()=>{if(!generated)return;updateStatus("Rendering WAV…");setTimeout(()=>{try{download(renderWav(generated),"PPK_Guitar_Loop.wav");updateStatus("WAV export complete. Synthesized guide tone.");}catch(e){updateStatus("WAV export failed: "+e.message);}},20);};
+$("play").onclick=async()=>{if(!generated)return;stopAudio();let AC=window.AudioContext||window.webkitAudioContext;if(!AC){updateStatus("Web Audio is not supported in this browser.");return;}audioCtx=audioCtx||new AC();await audioCtx.resume();let start=audioCtx.currentTime+.08;for(let ev of [...generated.strum,...generated.lead]){let t=start+ev.tick/480*60/generated.bpm,d=ev.duration/480*60/generated.bpm,osc=audioCtx.createOscillator(),gain=audioCtx.createGain();osc.type=$("tone").value==="soft"?"triangle":"sine";osc.frequency.value=midiToFreq(ev.note);let amp=ev.velocity/127*.12;gain.gain.setValueAtTime(.0001,t);gain.gain.exponentialRampToValueAtTime(Math.max(.0002,amp),t+.008);gain.gain.exponentialRampToValueAtTime(.0001,t+d);osc.connect(gain);gain.connect(audioCtx.destination);osc.start(t);osc.stop(t+d+.02);activeNodes.push(osc);} $("play").disabled=true;$("stop").disabled=false;let ms=generated.bars*generated.barTicks/480*60/generated.bpm*1000;setTimeout(()=>{if(activeNodes.length){activeNodes=[];$("play").disabled=false;$("stop").disabled=true;}},ms+300);updateStatus("Playing preview…");};
+$("stop").onclick=()=>{stopAudio();updateStatus("Preview stopped.");};
+</script>
+</body></html>
